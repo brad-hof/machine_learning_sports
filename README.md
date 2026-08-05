@@ -1,2 +1,2 @@
-# machine_learning_model_building
+# machine_learning_sports
 Testing out different machine learning models to predict outcomes sports.
