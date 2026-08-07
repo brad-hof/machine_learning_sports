@@ -2,7 +2,7 @@ import pandas as pd
 from sklearn.ensemble import RandomForestClassifier
 from sklearn.model_selection import GridSearchCV, GroupKFold, LeaveOneGroupOut, cross_val_predict
 from sklearn.metrics import accuracy_score, classification_report, roc_auc_score
-from __funcs import create_initial_offensive_df, offensive_stats_feature_engineering
+from __funcs import create_initial_offensive_df, offensive_stats_feature_engineering, plot_top_feature_importances
 
 param_grid = {
     'n_estimators': [100, 200, 300],
@@ -19,6 +19,7 @@ grid_search = GridSearchCV(
     n_jobs=-1,
 )
 
+# takes 2-3 minutes to run
 if __name__ == '__main__':
     df = create_initial_offensive_df('data/weekly_team_stats_offense.csv')
     offense, offensive_features = offensive_stats_feature_engineering(df)
@@ -37,3 +38,8 @@ if __name__ == '__main__':
     print("Out-of-fold accuracy:", accuracy_score(y, preds))
     print("Out-of-fold ROC-AUC:", roc_auc_score(y, win_prob))
     print(classification_report(y, preds))
+
+    # Uncomment the lines below if want to see top features
+    # final_model = best_model.fit(X, y)
+    # importances = pd.Series(final_model.feature_importances_, index=offensive_features).sort_values(ascending=False)
+    # plot_top_feature_importances(importances, top_n=20)
