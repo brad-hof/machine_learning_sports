@@ -1,0 +1,60 @@
+import pandas as pd
+
+
+stat_cols = [
+    'shotgun', 'no_huddle', 'qb_dropback', 'qb_scramble', 'pass_attempts',
+    'complete_pass', 'incomplete_pass', 'passing_yards', 'receiving_yards',
+    'yards_after_catch', 'rush_attempts', 'rushing_yards', 'tackled_for_loss',
+    'first_down_pass', 'first_down_rush', 'third_down_converted', 'third_down_failed',
+    'fourth_down_converted', 'fourth_down_failed', 'rush_touchdown', 'pass_touchdown',
+    'safety', 'interception', 'air_yards', 'team_offense_yards', 'team_offense_snaps',
+    'pass_snaps_pct', 'rush_snaps_pct', 'offense_td_points', 'defense_td_points',
+    'extra_point_points', 'field_goal_points', 'two_point_conv_points',
+    'total_off_points', 'total_def_points', 'offense_td', 'defense_td', 'extra_point',
+    'field_goal', 'two_point_conversion', 'yps', 'pass_adot', 'rec_adot', 'comp_pct',
+    'int_pct', 'pass_td_pct', 'ypa', 'rec_td_pct', 'yptarget', 'ayptarget', 'ypr',
+    'rush_td_pct', 'ypc', 'touches', 'total_tds', 'td_pct', 'total_yards', 'yptouch',
+]
+
+
+def create_initial_offensive_df(csv_fil):
+    '''
+    The very first game of a season has no previous row, so its diff equals the raw cumulative value, which is still correct there (0 -> 1 on a win).
+    Calculate whether each game resulted in a win (see if the team’s win total went up after that game)
+    Drop the small number of tie games (26 out of 7326)
+    '''
+    file = pd.read_csv('data/weekly_team_stats_offense.csv')
+    df = pd.DataFrame(file)
+    df = df[df['season_type'] == 'REG']
+    df = df.sort_values(['team', 'season', 'week']).reset_index(drop=True)
+    grp = df.groupby(['team', 'season'])
+    win_diff = df['wins'] - grp['wins'].shift(1).fillna(0)
+    loss_diff = df['losses'] - grp['losses'].shift(1).fillna(0)
+    tie_diff = df['ties'] - grp['ties'].shift(1).fillna(0)
+    df['won'] = win_diff.astype(int)
+    df = df[tie_diff == 0]
+    return df
+
+
+def offensive_stats_feature_engineering(df):
+    '''
+    Raw per-game box score stats, these are the columns the last-3-week rolling averages will get built from.
+    The file's own avg_/prev_4_avg_/trend_/z_score_/rel_to_avg_/cum_ columns, when double checked, fold the current week's own game into the window causing leakage.
+    The shift(1) drops the current game before the window is built, so this is purely pre-game information: the mean of up to the previous 3 games played.
+    '''
+    grp = df.groupby(['team', 'season'])
+    feature_cols = []
+    for col in stat_cols:
+        feat_name = f'last3_{col}'
+        df[feat_name] = grp[col].transform(lambda s: s.shift(1).rolling(3, min_periods=1).mean())
+        feature_cols.append(feat_name)
+
+    # Record and recent form entering the game, also lagged so they exclude this game.
+    df['last3_win_rate'] = grp['won'].transform(lambda s: s.shift(1).rolling(3, min_periods=1).mean())
+    df['entering_win_pct'] = grp['win_pct'].transform(lambda s: s.shift(1))
+    feature_cols += ['last3_win_rate', 'entering_win_pct']
+
+    # Teams' first game of a season have no prior games to average, so drop them.
+    df = df.dropna(subset=feature_cols).reset_index(drop=True)
+    return df, feature_cols
+
