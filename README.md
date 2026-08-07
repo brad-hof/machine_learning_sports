@@ -1,5 +1,5 @@
-# NFL Moneyline Prediction Machine Learning Pipeline
-This project aims to be able to predict weekly matchups of NFL games using comprehensive data from 2012-2025 and machine learning models.
+# NFL Prediction Machine Learning Pipeline
+This project aims to predict weekly NFL game outcomes using comprehensive data from the 2012-2025 season.
 
 ## Table of Contents
 1. Data Sources
@@ -10,4 +10,30 @@ This project aims to be able to predict weekly matchups of NFL games using compr
 
 ## Data Sources
 `yearly_team_stats_offense.csv`: downloaded from Kaggle [link](https://www.kaggle.com/datasets/philiphyde1/nfl-stats-1999-2022?select=yearly_team_stats_offense.csv)
+
+## Data Preparation
+Target variable 'won' is derived from the difference in the cumulative wins/losses/ties columns between consecutive games for each team & season. 
+
+Ties (26 of 7326 games) are dropped for a clean binary target.
+
+## Features & Feature Engineering
+For every raw box-score stat (yards, TDs, third-down rate, snap %, etc.), plus win rate and win%, I computed a last3_* feature as shift(1).rolling(3, min_periods=1).mean() grouped by team+season. 
+
+This was necessary rather than reusing the file's own avg_*/prev_4_avg_*/trend_* columns — I checked them directly and they fold the current game's own stats into the window, which would leak the outcome into its own predictors. 
+
+The shift(1) ensures every feature is strictly pre-game information (a real team's last 3 games only). 
+
+The first game of each team's season is dropped since there's no history yet.
+
+## Machine Learning Models
+I used the RandomForestClassifier tuned via GridSearchCV over n_estimators, max_depth, min_samples_leaf, class_weight, with GroupKFold on season so no season leaks across folds. 
+
+Final evaluation uses LeaveOneGroupOut (season-held-out) via cross_val_predict for an honest out-of-fold accuracy/ROC-AUC.
+
+## Results
+A ~57% out-of-fold accuracy and ~0.60 ROC-AUC is modest but real signal above the 50% coin-flip baseline.
+
+These numbers are in line with how hard game-to-game NFL win prediction from box-score (offense only) trends alone actually is. 
+
+Top features shown below:
 
