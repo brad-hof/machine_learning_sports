@@ -34,6 +34,7 @@ Final evaluation uses LeaveOneGroupOut (season-held-out) via cross_val_predict f
 A ~57% out-of-fold accuracy and ~0.60 ROC-AUC is modest but real signal above the 50% coin-flip baseline.
 
 These numbers are in line with how hard game-to-game NFL win prediction from box-score (offense only) trends alone actually is. 
+<img width="836" height="400" alt="Screenshot 2026-08-07 at 12 11 03 PM" src="https://github.com/user-attachments/assets/80668ee9-6cef-40a5-a618-886a76131e60" />
 
 Top features shown below:
-
+<img width="900" height="800" alt="Figure_1" src="https://github.com/user-attachments/assets/8bfe8594-f8dd-40de-bdfb-ad9f0b8598d9" />
