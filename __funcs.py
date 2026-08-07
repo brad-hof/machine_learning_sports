@@ -1,4 +1,6 @@
 import pandas as pd
+import seaborn as sns
+import matplotlib.pyplot as plt
 
 
 stat_cols = [
@@ -57,4 +59,25 @@ def offensive_stats_feature_engineering(df):
     # Teams' first game of a season have no prior games to average, so drop them.
     df = df.dropna(subset=feature_cols).reset_index(drop=True)
     return df, feature_cols
+
+
+def plot_top_feature_importances(importances, top_n=20, figsize=(9, 8), colormap='viridis'):
+    """
+    Plot the top N feature importances as a horizontal bar chart.
+    """
+    top_importances = importances.head(top_n).sort_values()
+    
+    fig, ax = plt.subplots(figsize=figsize)
+    colors = sns.color_palette(colormap, n_colors=top_n)
+    bars = ax.barh(top_importances.index, top_importances.values, color=colors)
+    
+    for bar, value in zip(bars, top_importances.values):
+        ax.text(value + importances.max() * 0.01, bar.get_y() + bar.get_height() / 2, f'{value:.3f}', va='center', fontsize=9)
+    
+    ax.set_xlim(0, importances.max() * 1.15)
+    ax.set_xlabel('Importance')
+    ax.set_title(f'Top {top_n} Feature Importances – Win Prediction Model')
+    sns.despine(left=True, bottom=True)
+    plt.tight_layout()
+    plt.show()
 
