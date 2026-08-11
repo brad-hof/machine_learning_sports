@@ -2,13 +2,13 @@
 This project aims to predict weekly NFL game outcomes (above the 50% coin-flip baseline) using comprehensive data from the 2012-2025 season and a machine learning pipeline.
 
 ## Table of Contents
-1. Data Sources
+1. Data Source
 2. Data Preparation
 3. Features & Feature Engineering
 4. Machine Learning Models
 5. Results
 
-## Data Sources
+## Data Source
 `yearly_team_stats_offense.csv`: downloaded from Kaggle [link](https://www.kaggle.com/datasets/philiphyde1/nfl-stats-1999-2022?select=yearly_team_stats_offense.csv)
 
 ## Data Preparation
